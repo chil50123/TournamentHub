@@ -4,3 +4,6 @@ __pycache__/
 tournamenthub.db
 .env
 .vscode/.ropeproject/
+.venv/
+*.db
+__pycache__/
