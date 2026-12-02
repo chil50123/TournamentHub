@@ -112,7 +112,7 @@ def login_required(fn):
     def wrapped(*args, **kwargs):
         if not g.user:
             flash("Для этого действия сначала войдите в аккаунт.", "error")
-            return redirect(url_for("login"))
+            return redirect(url_for("login", next=request.path))
         return fn(*args, **kwargs)
     return wrapped
 
@@ -191,6 +191,9 @@ def login():
         if user and check_password_hash(user["password_hash"], request.form.get("password","")):
             session.clear(); session["user_id"] = user["id"]
             flash("Вы вошли в аккаунт.", "success")
+            nxt = request.args.get("next", "")
+            if nxt.startswith("/") and not nxt.startswith("//"):
+                return redirect(nxt)
             return redirect(url_for("index"))
         return render_template("auth.html", mode="login", errors={"identity":"Неверный логин/email или пароль."}, values=request.form)
     return render_template("auth.html", mode="login", errors={}, values={})
@@ -567,4 +570,3 @@ with app.app_context():
 
 if __name__ == "__main__":
     app.run(debug=True)
-
